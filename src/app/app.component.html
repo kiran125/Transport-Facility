@@ -1,0 +1,28 @@
+<div class="app-container">
+  <header class="app-header">
+    <div class="header-content">
+      <h1>🚗 Transport Facility Management</h1>
+      <p class="subtitle">Book and share rides with your colleagues</p>
+    </div>
+  </header>
+
+  <nav class="app-nav">
+    <a routerLink="/add-ride" routerLinkActive="active" class="nav-link">
+      <span class="nav-icon">➕</span>
+      Add Ride
+    </a>
+    <a routerLink="/available-rides" routerLinkActive="active" class="nav-link">
+      <span class="nav-icon">🔍</span>
+      Available Rides
+    </a>
+  </nav>
+
+  <main class="app-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer class="app-footer">
+    <p>&copy; 2026 Transport Facility Management System</p>
+    <p class="footer-note">Built with Angular - No CSS Frameworks Used</p>
+  </footer>
+</div>

@@ -1,0 +1,159 @@
+<div class="available-rides-container">
+  <h2>Available Rides</h2>
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <h3>Filter Rides</h3>
+    <form [formGroup]="filterForm" class="filter-form">
+      <div class="filter-group">
+        <label for="filterTime">Time (±60 min buffer)</label>
+        <input
+          type="time"
+          id="filterTime"
+          formControlName="time"
+          placeholder="Select time"
+        />
+      </div>
+
+      <div class="filter-group">
+        <label for="filterVehicleType">Vehicle Type</label>
+        <select id="filterVehicleType" formControlName="vehicleType">
+          <option value="">All Types</option>
+          <option *ngFor="let type of vehicleTypes" [value]="type">
+            {{ type }}
+          </option>
+        </select>
+      </div>
+
+      <button type="button" class="btn btn-clear" (click)="clearFilters()">
+        Clear Filters
+      </button>
+    </form>
+  </div>
+
+  <!-- Rides List -->
+  <div class="rides-section">
+    <div class="rides-header">
+      <h3>Rides ({{ filteredRides.length }})</h3>
+    </div>
+
+    <div *ngIf="filteredRides.length === 0" class="no-rides">
+      <p>No rides available matching your criteria.</p>
+      <p class="hint">Try adjusting your filters or add a new ride.</p>
+    </div>
+
+    <div class="rides-grid">
+      <div
+        *ngFor="let ride of filteredRides"
+        class="ride-card"
+        [class.ride-card-limited]="ride.vacantSeats <= 2 && ride.vacantSeats > 0"
+      >
+        <div class="ride-header">
+          <div class="vehicle-info">
+            <span class="vehicle-type">{{ ride.vehicleType }}</span>
+            <span class="vehicle-no">{{ ride.vehicleNo }}</span>
+          </div>
+          <span class="status-badge" [ngClass]="getRideStatusClass(ride)">
+            {{ getStatusText(ride) }}
+          </span>
+        </div>
+
+        <div class="ride-details">
+          <div class="detail-row">
+            <span class="detail-label">Time:</span>
+            <span class="detail-value">{{ formatTime(ride.time) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Pick-up:</span>
+            <span class="detail-value">{{ ride.pickupPoint }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Destination:</span>
+            <span class="detail-value">{{ ride.destination }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Driver:</span>
+            <span class="detail-value">{{ ride.employeeId }}</span>
+          </div>
+        </div>
+
+        <div class="ride-actions">
+          <button
+            class="btn btn-book"
+            (click)="selectRide(ride)"
+            [disabled]="ride.vacantSeats === 0"
+          >
+            {{ ride.vacantSeats === 0 ? 'Fully Booked' : 'Book Ride' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Booking Modal -->
+<div class="modal-overlay" *ngIf="selectedRide" (click)="closeBooking()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Book Ride</h3>
+      <button class="close-btn" (click)="closeBooking()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="ride-summary">
+        <h4>Ride Details</h4>
+        <div class="summary-row">
+          <span>Vehicle:</span>
+          <span>{{ selectedRide.vehicleType }} - {{ selectedRide.vehicleNo }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Time:</span>
+          <span>{{ selectedRide.time }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Route:</span>
+          <span>{{ selectedRide.pickupPoint }} → {{ selectedRide.destination }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Available Seats:</span>
+          <span>{{ selectedRide.vacantSeats }}</span>
+        </div>
+      </div>
+
+      <div class="alert alert-success" *ngIf="successMessage">
+        {{ successMessage }}
+      </div>
+
+      <div class="alert alert-error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="bookingForm" (ngSubmit)="bookRide()" *ngIf="!successMessage">
+        <div class="form-group">
+          <label for="bookingEmployeeId">
+            Your Employee ID <span class="required">*</span>
+          </label>
+          <input
+            type="text"
+            id="bookingEmployeeId"
+            formControlName="employeeId"
+            placeholder="Enter your Employee ID"
+            [class.invalid]="hasBookingError('employeeId')"
+          />
+          <div class="error-message" *ngIf="hasBookingError('employeeId')">
+            {{ getBookingErrorMessage('employeeId') }}
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">
+            Confirm Booking
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="closeBooking()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

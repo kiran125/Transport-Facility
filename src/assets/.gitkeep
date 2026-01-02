@@ -1,0 +1,9 @@
+# Assets Folder
+
+This folder can be used for:
+- Images
+- Icons
+- Fonts
+- Static files
+
+Currently, the application uses emoji icons and doesn't require external assets.
